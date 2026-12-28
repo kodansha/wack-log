@@ -25,6 +25,8 @@ final class PluginBootstrapTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
+        // WP_Mock emits deprecations on PHP 8.6+, which are reported as errors in a separate process
+        error_reporting(error_reporting() & ~E_DEPRECATED);
         WP_Mock::setUp();
     }
 

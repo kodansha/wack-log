@@ -54,10 +54,17 @@ final class ErrorCaptureTest extends WP_Mock\Tools\TestCase
 
     /**
      * Register the ErrorCapture (its error handler is restored in tearDown())
+     *
+     * WP_Mock emits deprecations on PHP 8.6+ when hooks are added, which would be captured
+     * by the handler being registered. They are excluded only while registering, so that
+     * deprecations raised in the tests are still captured.
      */
     private function registerCapture(ErrorCapture $capture): void
     {
+        $error_reporting = error_reporting();
+        error_reporting($error_reporting & ~E_DEPRECATED);
         $capture->register();
+        error_reporting($error_reporting);
         $this->pushed_error_handlers++;
     }
 
@@ -317,6 +324,8 @@ final class ErrorCaptureTest extends WP_Mock\Tools\TestCase
         });
         $capture = new ErrorCapture($this->logger);
         $this->registerCapture($capture);
+        // Discard the deprecations of WP_Mock on PHP 8.6+, as this handler is called for every error
+        $calls = [];
 
         $result = $capture->handleError(E_WARNING, 'Chained', '/path/to/file.php', 7);
 
