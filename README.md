@@ -8,7 +8,7 @@ especially convenient for those that are containerized.
 
 ## Installation
 
-- Requires PHP 8.2 or later
+- Requires PHP 8.3 or later
 - Requires WordPress 6.0 or later
 - Requires Composer
 
@@ -88,6 +88,20 @@ define('WACK_LOG_SETTINGS', [
 >   specific types only, as PHP provides no way to know them.
 > - Uncaught exceptions are not handled by an exception handler, so that
 >   WordPress' fatal error handler and recovery mode keep working.
+
+> [!WARNING]
+> Captured errors may contain sensitive information, such as passwords, API keys
+> and personal data. WACK Log outputs them as they are, without masking.
+>
+> - **Arguments in stack traces**: Set `zend.exception_ignore_args` to `On` in
+>   production. It is `Off` unless configured, including in the official PHP
+>   Docker images. You can also add `#[\SensitiveParameter]` to parameters.
+> - **Error and exception messages**: Do not include sensitive values in
+>   exception messages. PHP warnings may also contain function arguments, such as
+>   a URL with an API key. On PHP 8.6 or later, keep `error_include_args` set to
+>   `Off`.
+>
+> Restrict access to the log destination, and set an appropriate retention period.
 
 ## Configuration
 
